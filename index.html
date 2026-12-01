@@ -1325,14 +1325,22 @@ table.dv{border-collapse:separate;border-spacing:0;font:12.5px/1.35 var(--f-body
 .float-tooltip-kap table{border-collapse:collapse;font-size:11.5px;margin-top:3px}.float-tooltip-kap td{padding:0 8px 0 0;vertical-align:top}.float-tooltip-kap td:first-child{color:var(--muted)}.float-tooltip-kap .n{font-family:var(--f-mono);color:var(--muted)}
 .float-tooltip-kap img{float:left;width:44px;height:44px;object-fit:cover;border-radius:3px;margin:1px 8px 0 0}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.45}
-.app{display:grid;grid-template-columns:minmax(300px,380px) 1fr;grid-template-rows:minmax(0,1fr) auto;height:calc(100% + var(--xh,0px))}
+.app{display:grid;grid-template-columns:minmax(300px,380px) 1fr;grid-template-rows:minmax(0,1fr) auto;height:100%}
 /* drag handle on the bottom edge of the view: stretch the map / globe / cabinet up to the full window height, or back to the basic size */
-.stage-grip{position:absolute;left:0;right:0;bottom:0;height:14px;z-index:1200;cursor:ns-resize;display:grid;place-items:center;touch-action:none;background:linear-gradient(180deg,transparent,rgba(0,0,0,.12))}
+/* the bar between the view and the timeline: drag it down to fold the timeline away (the view takes the room), up to bring it back */
+.stage-grip{position:absolute;left:0;right:0;bottom:0;height:16px;z-index:1200;cursor:ns-resize;display:grid;place-items:center;touch-action:none;background:linear-gradient(180deg,transparent,rgba(0,0,0,.14))}
+.stage-grip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--rule);transition:background .15s}
+.stage-grip:hover::after,.stage-grip.drag::after{background:var(--fg);opacity:.5}
+.stage-grip .sg-lab{position:absolute;left:calc(50% + 40px);bottom:2px;white-space:nowrap;font:500 11px/1 var(--f-body);letter-spacing:.04em;color:var(--fg);background:var(--panel);border:1px solid var(--border);border-bottom:0;border-radius:5px 5px 0 0;padding:4px 9px 4px;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
+.stage-grip.col .sg-lab{opacity:1;transform:none}
+.tl.fold{overflow:hidden;box-sizing:border-box;min-height:0}
+.tl.fold.flat{padding-block:0;border-top-width:0}
+.tl.anim{transition:height .28s cubic-bezier(.3,.7,.2,1)}
 .stage-grip::before{content:"";width:56px;height:5px;border-radius:3px;background:var(--panel);box-shadow:0 0 0 1px var(--border),0 1px 4px rgba(0,0,0,.3)}
 .stage-grip:hover::before,.stage-grip.drag::before{background:var(--fg)}
 .stage-grip:focus-visible{outline:none}.stage-grip:focus-visible::before{box-shadow:0 0 0 2px var(--accent)}
 body.resizing{cursor:ns-resize;user-select:none}
-body.resizing .stage *{pointer-events:none}
+body.resizing .stage *,body.resizing .tl *{pointer-events:none}
 aside{grid-row:1;grid-column:1}
 #map{position:absolute;inset:0}
 .stage{grid-row:1;grid-column:2;position:relative;min-width:0;min-height:0;overflow:hidden}
@@ -1916,7 +1924,7 @@ aside{gap:26px;padding-block:20px 28px}
 .nv-unm{padding:8px 14px;border-radius:8px;background:color-mix(in srgb,var(--fg) 3%,var(--panel))}
 .nv-map .foot{margin:0;padding:12px 14px;border-radius:8px;background:color-mix(in srgb,var(--fg) 3%,var(--panel));line-height:1.5}
 @media (max-width:760px){
-  .app{grid-template-columns:1fr;grid-template-rows:62vh auto auto;height:auto;min-height:100%}
+  .app{grid-template-columns:1fr;grid-template-rows:auto auto auto;height:auto;min-height:100%}
   .app{height:auto}
   .stage{grid-row:1;grid-column:1;height:calc(62vh + var(--xh,0px))}
   .tl{grid-row:2}
@@ -2026,7 +2034,7 @@ aside{gap:26px;padding-block:20px 28px}
       <ol class="rp-list" id="rp-list"></ol>
       <div class="rp-f"><button class="rp-btn rp-main" id="rp-pdf">Export as PDF</button><button class="rp-btn rp-main" id="rp-lido">Export as LIDO XML</button><button class="rp-btn" id="rp-clear">Clear</button></div>
     </div>
-    <div class="stage-grip" id="stage-grip" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize the view: drag, or use the up and down arrow keys; double-click to switch between full height and basic size" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    <div class="stage-grip" id="stage-grip" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Show or hide the acquisition timeline: drag down to fold it away, up to bring it back; or use the up and down arrow keys; double-click to toggle" title="Drag to show or hide the timeline · double-click to toggle" aria-controls="tl-sec" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="sg-lab" aria-hidden="true">▴ Acquisition timeline</span></div>
     <button class="kk-btn" id="kk-btn" aria-pressed="false" aria-controls="kk-bar" hidden>Bastian's Cultural Spheres</button>
     <button class="kk-obj" id="kk-obj" hidden aria-pressed="false">View Objects</button>
     <section class="kk-bar" id="kk-bar" hidden aria-label="Bastian, Die wechselnden Phasen im geschichtlichen Sehkreis, 1900: map sequence">
@@ -2105,7 +2113,7 @@ aside{gap:26px;padding-block:20px 28px}
     </div>
     <p class="globe-hint" id="globe-hint" hidden>Drag to turn · scroll to zoom · click a circle to drill down · click an object for its image</p>
   </div>
-  <section class="tl" aria-label="Acquisition timeline">
+  <section class="tl" id="tl-sec" aria-label="Acquisition timeline">
     <div class="tl-head">
       <span class="eyebrow">Acquisition timeline</span>
       <span class="tl-meta" id="tl-count"></span>
@@ -3157,32 +3165,53 @@ ${REP.map(u=>one(byU.get(u))).join('\n')}
   repCount();selCount();
   return{update:v=>{update(v);syncTools();},show,mark,view,focusOn,clearFoc};
 })();
-// ---------- Resizable view height (shared by map, globe and cabinet) ----------
+// ---------- Timeline fold: the bar between the view and the timeline ----------
+// Dragging the bar down folds the timeline away under the bottom of the window and the view grows by the same amount;
+// dragging it up brings the timeline back to its full height. On release it settles shut or fully open when it is near
+// either end. Double-click (or Enter) toggles, the arrow keys step. The choice is remembered in this browser.
 (()=>{
-  const grip=document.getElementById('stage-grip'),root=document.querySelector('.app'),tl=document.querySelector('.tl');
+  const grip=document.getElementById('stage-grip'),root=document.querySelector('.app'),tl=document.getElementById('tl-sec');
   const phone=()=>matchMedia('(max-width:760px)').matches;
-  // basic size = as laid out now (0 extra); maximum = the view alone fills the window height
-  const maxX=()=>Math.max(0,phone()?Math.round(innerHeight*0.38):tl.offsetHeight);
-  let xh=0;try{xh=+localStorage.getItem('atlas-xh')||0;}catch(e){}
+  let full=0,shown=1;                                  // full: the timeline's own height; shown: the fraction showing (0..1)
+  try{const v=localStorage.getItem('atlas-tl');if(v!=null)shown=Math.max(0,Math.min(1,+v));}catch(e){}
+  function measure(){const h=tl.style.height,c=tl.className;tl.style.height='';tl.classList.remove('fold','flat','anim');full=tl.offsetHeight;tl.className=c;tl.style.height=h;return full;}
   let raf;
-  function apply(v,save){
-    xh=Math.round(Math.max(0,Math.min(maxX(),v)));root.style.setProperty('--xh',xh+'px');
-    grip.setAttribute('aria-valuenow',String(Math.round(100*xh/(maxX()||1))));
-    cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{map.invalidateSize({pan:false});dispatchEvent(new Event('resize'));});
-    if(save){try{localStorage.setItem('atlas-xh',String(xh));}catch(e){}}
+  function apply(f,save,anim){
+    shown=Math.max(0,Math.min(1,f));if(!full)measure();
+    const h=Math.round(full*shown);
+    tl.classList.toggle('anim',!!anim);
+    if(shown>=1){tl.style.height='';tl.classList.remove('fold','flat');}
+    else{tl.classList.add('fold');tl.classList.toggle('flat',h<20);tl.style.height=h+'px';}
+    tl.inert=shown===0;tl.setAttribute('aria-hidden',shown===0?'true':'false');
+    // on a phone the page scrolls and the view has a fixed height: give it the room the timeline gives up
+    root.style.setProperty('--xh',(phone()?full-h:0)+'px');
+    grip.classList.toggle('col',shown===0);
+    grip.setAttribute('aria-valuenow',String(Math.round(shown*100)));
+    grip.setAttribute('aria-expanded',shown>0?'true':'false');
+    const fire=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{try{map.invalidateSize({pan:false});}catch(e){}dispatchEvent(new Event('resize'));});};
+    if(anim){let n=0;const t=setInterval(()=>{fire();if(++n>8)clearInterval(t);},40);}else fire();
+    if(save){try{localStorage.setItem('atlas-tl',String(shown));}catch(e){}}
   }
-  let y0=0,x0=0,on=false;
-  grip.addEventListener('pointerdown',e=>{if(e.button)return;on=true;y0=e.clientY;x0=xh;grip.setPointerCapture(e.pointerId);grip.classList.add('drag');document.body.classList.add('resizing');e.preventDefault();});
-  grip.addEventListener('pointermove',e=>{if(on)apply(x0+(e.clientY-y0),false);});
-  const end=()=>{if(!on)return;on=false;grip.classList.remove('drag');document.body.classList.remove('resizing');apply(xh,true);};
+  let y0=0,s0=1,on=false,moved=false,opened=0;
+  grip.addEventListener('pointerdown',e=>{if(e.button)return;measure();on=true;moved=false;y0=e.clientY;s0=shown;grip.setPointerCapture(e.pointerId);grip.classList.add('drag');document.body.classList.add('resizing');e.preventDefault();});
+  grip.addEventListener('pointermove',e=>{if(!on)return;const dy=e.clientY-y0;if(Math.abs(dy)>3)moved=true;if(moved)apply(s0-dy/(full||1),false);});
+  const end=()=>{if(!on)return;on=false;grip.classList.remove('drag');document.body.classList.remove('resizing');
+    // settle at either end when close to it; a plain click on the bar while folded opens the timeline
+    let f=shown;if(!moved){if(shown===0){f=1;opened=Date.now();}}else if(f<.3)f=0;else if(f>.8)f=1;apply(f,true,f!==shown);};
   grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);
-  grip.addEventListener('dblclick',()=>apply(xh<maxX()/2?maxX():0,true));
+  grip.addEventListener('dblclick',()=>{if(Date.now()-opened<600)return;measure();apply(shown>0?0:1,true,true);});
   grip.addEventListener('keydown',e=>{
-    const k={ArrowDown:40,ArrowUp:-40,PageDown:160,PageUp:-160}[e.key];
-    if(k){e.preventDefault();apply(xh+k,true);}else if(e.key==='Home'){e.preventDefault();apply(0,true);}else if(e.key==='End'){e.preventDefault();apply(maxX(),true);}
+    if(!full)measure();const st=40/(full||1);
+    const k={ArrowDown:-st,ArrowUp:st,PageDown:-1,PageUp:1}[e.key];
+    if(k){e.preventDefault();apply(shown+k,true);}
+    else if(e.key==='End'){e.preventDefault();apply(0,true,true);}else if(e.key==='Home'){e.preventDefault();apply(1,true,true);}
+    else if(e.key==='Enter'||e.key===' '){e.preventDefault();apply(shown>0?0:1,true,true);}
   });
-  addEventListener('resize',e=>{if(e.isTrusted&&xh>maxX())apply(maxX(),true);});
-  if(xh)apply(xh,false);
+  addEventListener('resize',e=>{if(e.isTrusted&&shown<1){measure();apply(shown,false);}});
+  // the timeline may still be laying out on first load: measure once it has its content
+  const start=()=>{measure();apply(shown,false);};
+  if(shown<1){requestAnimationFrame(start);setTimeout(start,600);}
+  window.TLFOLD={get shown(){return shown;},set:(f)=>{measure();apply(f,true,true);}};
 })();
 // ---------- Bastian's Cultural Spheres: Kulturkreise plates (1900) ----------
 // Each scanned plate was registered on its own engraved graticule (Mercator, prime meridian Ferro = 17 deg 40' W of
@@ -5014,20 +5043,29 @@ const RIBBON=(()=>{
   // a new quotation fades in on the field
   function fadeIn(){box.classList.remove('on');void box.offsetWidth;requestAnimationFrame(()=>box.classList.add('on'));}
   let autoT=0,hold=false;
-  function pick(d){const o=cur.o,L=o.list,N=L.length,P=o.play;
-    if(d<0){if(P.h>0){P.h--;return P.hist[P.h];}return P.random?P.hist[0]:(o.index-1+N)%N;}
+  // The order of the quotations is a shuffled deck: each one is drawn at random from those not yet seen in the
+  // current round, so none comes back until all have been read once; then a new round starts (never with the one just
+  // shown). Paging forward, the timed advance and re-opening the display all draw from the same deck; paging back
+  // retraces what was actually shown. The round is remembered in this browser, so a reload carries on with it.
+  const RKEY='atlas-quotes-round';
+  function loadRound(N){try{const a=JSON.parse(localStorage.getItem(RKEY)||'null');if(a&&a.n===N&&Array.isArray(a.s))return new Set(a.s.filter(i=>i>=0&&i<N));}catch(e){}return new Set();}
+  function saveRound(P,N){try{localStorage.setItem(RKEY,JSON.stringify({n:N,s:[...P.round]}));}catch(e){}}
+  function draw(o){const N=o.list.length,P=o.play;if(N<2)return 0;
+    let c=[];for(let i=0;i<N;i++)if(!P.round.has(i))c.push(i);
+    if(!c.length){P.round.clear();c=[];for(let i=0;i<N;i++)if(i!==o.index)c.push(i);}
+    return c[Math.random()*c.length|0];}
+  function pick(d){const o=cur.o,N=o.list.length,P=o.play;
+    if(d<0){if(P.h>0){P.h--;return P.hist[P.h];}return P.hist[0];}
     if(P.h<P.hist.length-1){P.h++;return P.hist[P.h];}
-    let i;if(!P.random)i=(o.index+1)%N;
-    else{if(!P.bag.length){P.bag=[...Array(N).keys()].filter(k=>k!==o.index);for(let k=P.bag.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[P.bag[k],P.bag[j]]=[P.bag[j],P.bag[k]];}}i=P.bag.pop();}
-    P.hist.push(i);P.h=P.hist.length-1;return i;}
-  function seen(i){const P=cur.o.play;P.seen.add(i);if(P.seen.size>=cur.o.list.length)P.random=true;}
+    const i=draw(o);P.hist.push(i);P.h=P.hist.length-1;return i;}
+  function seen(i){const P=cur.o.play;P.round.add(i);saveRound(P,cur.o.list.length);}
   function dwell(t){return window.__RB_DWELL||Math.min(45000,1300+5000+t.length*60);}       // time to read it, then move on
   function schedule(){clearTimeout(autoT);if(!cur||!cur.o.auto||!cur.o.list||hold)return;autoT=setTimeout(()=>{if(cur&&cur.o.once)hide();else step(1,true);},dwell(cur.text));}   // the opening show: one quotation, then into the B
   function step(d,auto){if(!cur||!cur.o.list)return;if(!auto)cur.o.once=false;const L=cur.o.list;   // paging by hand starts the full sequence
-    if(!cur.o.play)cur.o.play={hist:[cur.o.index||0],h:0,seen:new Set([cur.o.index||0]),random:false,bag:[]};
     if(cur.o.index==null)cur.o.index=0;
-    if(d<0&&!cur.o.play.random&&cur.o.play.h===0){cur.o.index=(cur.o.index-1+L.length)%L.length;cur.o.play.hist.unshift(cur.o.index);}
-    else cur.o.index=pick(d);
+    if(!cur.o.play)cur.o.play={hist:[cur.o.index],h:0,round:loadRound(L.length)};
+    if(d<0&&cur.o.play.h===0)return;          // at the first quotation shown: nothing further back
+    cur.o.index=pick(d);
     seen(cur.o.index);
     const q=L[cur.o.index];cur.text=q.t;cur.o.caption=q.c;render(q.t,cur.o);fadeIn();
     if(!auto){const f=box.querySelector(`.cq [data-d="${d}"]`);f&&f.focus({preventScroll:true});}
@@ -5044,10 +5082,17 @@ const RIBBON=(()=>{
 
   function relayout(){if(!cur)return;const on=box.classList.contains('on');render(cur.text,cur.o);if(on)box.classList.add('on');}
   function show(text,o={}){
-    clearTimeout(hideT);if(o.list&&o.list.length){o.index=o.index||0;text=o.list[o.index].t;o.caption=o.list[o.index].c;}
+    clearTimeout(hideT);
+    if(o.list&&o.list.length){
+      // first display: the opening quotation (or, if this browser has already begun a round, an unseen one);
+      // every later opening: a fresh draw from the deck
+      if(!o.play){o.index=o.index||0;o.play={hist:[],h:-1,round:loadRound(o.list.length)};if(o.play.round.size)o.index=draw(o);}
+      else o.index=draw(o);
+      o.play.hist.push(o.index);o.play.h=o.play.hist.length-1;
+      text=o.list[o.index].t;o.caption=o.list[o.index].c;}
     cur={text,o};box.hidden=false;box.style.transition='';box.style.transform='';render(text,o);fadeIn();
     if(o.timeout)hideT=setTimeout(hide,o.timeout);
-    if(o.list){if(!o.play)o.play={hist:[o.index],h:0,seen:new Set([o.index]),random:o.list.length<2,bag:[]};hold=false;schedule();}
+    if(o.list){o.play.round.add(o.index);saveRound(o.play,o.list.length);hold=false;schedule();}
     dispatchEvent(new Event('ribbon-change'));
   }
   // closing draws the field away into its dock (the B button by the title bar) when there is one
